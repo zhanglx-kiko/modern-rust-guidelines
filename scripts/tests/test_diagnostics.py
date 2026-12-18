@@ -964,6 +964,75 @@ class TestDiagnosticFailureAndPaths(unittest.TestCase):
         with self.assertRaises(DiagnosticVerificationError):
             _run_subprocess(["definitely-nonexistent-rust-tool-xyz"], cwd=REPO_ROOT)
 
+    def test_real_workspace_paths_match_artifacts_and_spans_but_reject_siblings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            ws = root / "diagnostic workspace"
+            sibling = root / "diagnostic workspace sibling"
+            for directory in (ws, sibling):
+                (directory / "p/src").mkdir(parents=True)
+                (directory / "p/Cargo.toml").touch()
+                (directory / "p/src/lib.rs").touch()
+
+            spellings = [str(ws)]
+            if sys.platform == "win32":
+                import ctypes
+
+                # Some volumes do not allocate 8.3 names. Always exercise extended paths.
+                buf = ctypes.create_unicode_buffer(32768)
+                size = ctypes.windll.kernel32.GetShortPathNameW(str(ws), buf, len(buf))
+                self.assertTrue(0 < size < len(buf))
+                self.assertTrue(Path(buf.value).samefile(ws))
+                spellings.extend([buf.value, "\\\\?\\" + str(ws), "\\\\?\\" + buf.value])
+
+            for spelling in dict.fromkeys(spellings):
+                with self.subTest(spelling=spelling):
+                    manifest = str(Path(spelling) / "p/Cargo.toml")
+                    src = str(Path(spelling) / "p/src/lib.rs")
+                    artifact = _make_artifact(
+                        package_id="path+file:///ws/p#fixture-ok-borrow-read@0.1.0",
+                        manifest_path=manifest,
+                        target_name="fixture_ok_borrow_read",
+                        target_src_path=src,
+                    )
+                    ok, detail = evaluate_expected_success(
+                        returncode=0,
+                        stdout=_build_stream(artifact, build_success=True),
+                        stderr="",
+                        expected_package="fixture-ok-borrow-read",
+                        expected_manifest_path=ws / "p/Cargo.toml",
+                        expected_targets=(
+                            ExpectedTarget(
+                                name="fixture_ok_borrow_read",
+                                kind="lib",
+                                src_path=str(ws / "p/src/lib.rs"),
+                            ),
+                        ),
+                    )
+                    self.assertTrue(ok, detail)
+                    self.assertTrue(paths_equal(str(ws / "p/src/lib.rs"), src))
+                    self.assertFalse(paths_equal(src, sibling / "p/src/lib.rs"))
+                    for span, expected in ((src, True), (str(sibling / "p/src/lib.rs"), False)):
+                        msg = self._valid_e0382_msg(
+                            manifest_path=manifest, target_src_path=src, span_file=span
+                        )
+                        matched, codes, unexpected, detail = evaluate_expected_failure(
+                            returncode=101,
+                            stdout=_build_stream(msg),
+                            stderr="",
+                            expected_package="fixture-err-move-use-after-move",
+                            expected_manifest_path=ws / "p/Cargo.toml",
+                            expected_target="fixture_err_move_use_after_move",
+                            expected_target_src_path=ws / "p/src/lib.rs",
+                            expected_file="p/src/lib.rs",
+                            expected_line=10,
+                            expected_code="E0382",
+                            workspace_root=ws,
+                        )
+                        self.assertEqual(matched, expected, detail)
+                        self.assertEqual(codes, ("E0382",))
+                        self.assertEqual(unexpected, 0 if expected else 1)
+
     def test_strict_path_semantics_outside_root_and_platform_case(self) -> None:
         ws = Path("D:/work/ws")
         # Absolute path outside workspace MUST NOT be stripped to match relative path!

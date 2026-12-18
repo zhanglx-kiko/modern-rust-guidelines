@@ -229,6 +229,15 @@ def normalize_rel_path(
     canon = _canonical_path_str(raw_path)
 
     if _is_abs_posix(canon):
+        # Cargo can retain a Windows 8.3 spelling (e.g. RUNNER~1) while
+        # pathlib expands it in the expected source path and workspace root.
+        # Resolve before checking directory boundaries, never by suffix.
+        if os.name == "nt" and ci and Path(raw_path).is_absolute():
+            try:
+                canon = _canonical_path_str(Path(raw_path).resolve(strict=True))
+            except (OSError, RuntimeError, ValueError):
+                # Synthetic or unavailable paths still require a full lexical match.
+                pass
         for base in (package_root, workspace_root):
             if base is None:
                 continue
