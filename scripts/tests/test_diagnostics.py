@@ -1290,6 +1290,7 @@ class TestRealMutationsAndDeepPathSafety(unittest.TestCase):
             self.assertIn("clippy::unwrap_used", by_name["E_ok_result_propagation"].details)
             self.assertFalse(by_name["F_semantic_bad_default_fallback"].passed)
             self.assertIn("clippy::expect_used", by_name["F_semantic_bad_default_fallback"].details)
+            self.assertEqual(by_name["F_semantic_bad_default_fallback"].returncode, 101)
 
     def test_rejects_shrunk_three_step_semantic_contract_in_real_probe(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

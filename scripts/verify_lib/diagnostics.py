@@ -1367,7 +1367,7 @@ def run_diagnostic_suite(
                 expected_line=None,
                 expected_code=None,
                 actual_codes=(),
-                returncode=proc_e_clippy.returncode if ok_e_check else proc_e_check.returncode,
+                returncode=proc_e_check.returncode or proc_e_clippy.returncode,
                 unexpected_error_count=0 if (ok_e_check and ok_e_clippy) else 1,
                 passed=ok_e_check and ok_e_clippy,
                 details=f"check={detail_e_check}; clippy={detail_e_clippy}",
@@ -1449,11 +1449,7 @@ def run_diagnostic_suite(
             )
 
             overall_ok = check_ok and clippy_ok
-            detail = (
-                f"check={check_detail}; clippy={clippy_detail}"
-                if check_ok
-                else f"Plain cargo check failed unexpectedly: {check_detail}"
-            )
+            detail = f"check={check_detail}; clippy={clippy_detail}"
             results.append(
                 DiagnosticCaseResult(
                     name=case_name,
@@ -1463,7 +1459,7 @@ def run_diagnostic_suite(
                     expected_line=marker_line,
                     expected_code=expected_lint,
                     actual_codes=codes_c,
-                    returncode=proc_clippy.returncode if check_ok else proc_check.returncode,
+                    returncode=proc_check.returncode or proc_clippy.returncode,
                     unexpected_error_count=unexp_c if check_ok else 1,
                     passed=overall_ok,
                     details=detail,
@@ -1545,7 +1541,9 @@ def run_diagnostic_suite(
                 expected_line=None,
                 expected_code="CONTRACT_VIOLATION",
                 actual_codes=("CONTRACT_VIOLATION",) if contract_ok else (),
-                returncode=proc_f_run.returncode,
+                # Preserve the first nonzero process exit even when the probe
+                # runs successfully after Clippy has rejected the fixture.
+                returncode=proc_f_check.returncode or proc_f_clippy.returncode or proc_f_run.returncode,
                 unexpected_error_count=0 if (ok_f_check and ok_f_clippy and contract_ok) else 1,
                 passed=ok_f_check and ok_f_clippy and contract_ok,
                 details=f"check={detail_f_check}; clippy={detail_f_clippy}; contract={contract_detail}",
