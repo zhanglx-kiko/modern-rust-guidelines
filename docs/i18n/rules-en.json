@@ -1,0 +1,609 @@
+{
+  "_comment": "Compact English translation resource keyed by permanent rule ID. Authoritative levels, scenes, version scopes, verification methods, entries, and capabilities are ALWAYS inherited from the Chinese SSOT manual by scripts/generate.py.",
+  "parts": {
+    "第一篇 基础编码规约": "Part I: Core Coding Conventions",
+    "第二篇 类型与抽象设计": "Part II: Types, Traits, and Error Modeling",
+    "第三篇 内存与资源管理": "Part III: Memory and Resource Lifecycles",
+    "第四篇 并发与异步": "Part IV: Concurrency and Async Engineering",
+    "第五篇 底层与跨语言工程": "Part V: Unsafe Rust, FFI, and Macros",
+    "第六篇 API 与工程治理": "Part VI: Public API and Cargo Governance",
+    "第七篇 企业工程实践": "Part VII: Enterprise Systems Practice",
+    "第八篇 AI 智能体协同编码": "Part VIII: AI Agent Collaborative Coding"
+  },
+  "chapters": {
+    "第1章 命名、格式、模块与工程组织": "Chapter 1: Naming, Formatting, Modules, and Layout",
+    "第2章 基础类型、数值表示与类型转换": "Chapter 2: Primitive Types, Numerics, and Conversions",
+    "第3章 所有权、移动、借用与生命周期": "Chapter 3: Ownership, Moves, Borrowing, and Lifetimes",
+    "第4章 字符串、切片、集合与迭代器": "Chapter 4: Strings, Slices, Collections, and Iterators",
+    "第5章 结构体、枚举与模式匹配": "Chapter 5: Structs, Enums, and Pattern Matching",
+    "第6章 Trait、泛型、关联类型与抽象": "Chapter 6: Traits, Generics, and Associated Types",
+    "第7章 Option、Result、错误传播与 panic": "Chapter 7: Option, Result, Error Propagation, and Panics",
+    "第8章 智能指针、内部可变性与资源生命周期": "Chapter 8: Smart Pointers, Interior Mutability, and RAII",
+    "第9章 内存分配、复制、克隆与成本控制": "Chapter 9: Allocation, Copying, Cloning, and Cost Control",
+    "第10章 并发、Send、Sync、锁与原子操作": "Chapter 10: Concurrency, Send/Sync, Locks, and Atomics",
+    "第11章 Future、异步运行时与任务管理": "Chapter 11: Futures, Async Runtimes, and Task Management",
+    "第12章 取消、超时、重试、背压与资源释放": "Chapter 12: Cancellation, Timeouts, Retries, and Backpressure",
+    "第13章 Unsafe Rust、安全抽象与不变量": "Chapter 13: Unsafe Rust, Safe Abstractions, and Invariants",
+    "第14章 FFI、ABI 与跨语言集成": "Chapter 14: FFI, ABI, and Cross-Language Integration",
+    "第15章 宏、过程宏与代码生成": "Chapter 15: Declarative Macros, Proc Macros, and Codegen",
+    "第16章 公共 API、库设计与兼容性": "Chapter 16: Public APIs, Library Design, and SemVer",
+    "第17章 Cargo、Workspace、Features 与依赖治理": "Chapter 17: Cargo, Workspaces, Features, and Dependencies",
+    "第18章 Web 服务、序列化与数据库工程": "Chapter 18: Web Services, Serialization, and Databases",
+    "第19章 日志、可观测性与故障处理": "Chapter 19: Logging, Observability, and Failure Handling",
+    "第20章 性能分析与优化": "Chapter 20: Profiling, Benchmarking, and Optimization",
+    "第21章 测试、文档测试与质量门禁": "Chapter 21: Testing, Doctests, and Quality Gates",
+    "第22章 AI 智能体协同编码专项规约": "Chapter 22: AI Agent Collaborative Coding Rules"
+  },
+  "rules": {
+    "RS-FMT-001": {
+      "title": "Follow official Rust naming conventions and consistent acronym casing",
+      "summary": "Apply Rust API Guidelines casing (`UpperCamelCase`, `snake_case`, `SCREAMING_SNAKE_CASE`), treat acronyms as single words, follow `as_`/`to_`/`into_` conversion prefixes, and avoid vague names.",
+      "exception": "FFI or wire-protocol bindings may locally allow upstream naming inside raw binding modules.",
+      "source_sha256": "2c6fe91d35e7559fb37195e4d3fadab3922a348dab250ae5bc6523676ff9fe08"
+    },
+    "RS-FMT-002": {
+      "title": "Enforce consistent formatting with pinned `rustfmt` and explicit `edition`/`style_edition`",
+      "summary": "Pin `rustfmt` via `rust-toolchain.toml`, lock `edition = \"2024\"` and `style_edition = \"2024\"` in `rustfmt.toml`, avoid Nightly options in stable repos, and avoid broad `#[rustfmt::skip]`.",
+      "exception": "Dense lookup tables or generated code may isolate localized formatting exceptions.",
+      "source_sha256": "bc9445a7f181b48a4342d93e5d9247cd1318c2d25671f2fed1190cf83c8eb48e"
+    },
+    "RS-MOD-001": {
+      "title": "Organize modules and `use` imports by domain responsibility without mechanical layering",
+      "summary": "Group modules by domain boundaries and invariants, keep one module file layout style consistently, avoid wildcard production imports, and keep `src/main.rs` thin around `src/lib.rs`.",
+      "exception": "Test modules (`use super::*;`) and curated prelude modules may use controlled glob imports.",
+      "source_sha256": "c9ae3e2ef46a347c1ec75ed30c89bfaf2ddf12874fdafc12fdf75e4c6ea21c36"
+    },
+    "RS-MOD-002": {
+      "title": "Apply least-privilege visibility (`pub`, `pub(crate)`, `pub(super)`) and curate `pub use`",
+      "summary": "Keep internal helpers private or `pub(crate)` by default, avoid exposing raw invariant fields, and curate stable crate-root re-exports deliberately.",
+      "exception": "Integration-testable libraries expose only intentional documented API surfaces.",
+      "source_sha256": "7ddd606c76d750ade6f2516c2a86c4127d1a27c8f5f559f4fe0f03421e03bb2b"
+    },
+    "RS-NUM-001": {
+      "title": "Choose numeric types and conversions that preserve domain meaning and valid ranges",
+      "summary": "Use `usize` for in-process memory lengths/indices and fixed-width integers for persisted/wire formats; use `From`/`Into` for lossless conversions and `TryFrom` for fallible narrowing instead of unvalidated `as`.",
+      "exception": "Proven-in-range casts or bit-level protocol conversions are permitted when documented and bounded.",
+      "source_sha256": "6dce4837acf20a87fbf0b81067423f4a6b4df2d382a7babf2ac969bb1bf36687"
+    },
+    "RS-NUM-002": {
+      "title": "Define explicit integer overflow and shift failure policies from domain semantics",
+      "summary": "Do not treat default debug/release overflow behavior as a business contract; choose `checked_*`, `saturating_*`, `wrapping_*`, or `overflowing_*` explicitly, handle division/shift bounds, and keep state unchanged on failure.",
+      "exception": "Loop counters or arithmetic statically proven non-overflowing need not wrap every operator.",
+      "source_sha256": "22056e7ccc03720f5476f5c057a842364c6983dca4aa60dbed763aa641dc2be5"
+    },
+    "RS-NUM-003": {
+      "title": "Handle floating-point precision, NaN/infinity special values, and total ordering explicitly",
+      "summary": "Validate finiteness (`is_finite`) at boundaries, avoid direct `==` on computed floats, avoid assuming `f64::NAN` sign bits, and use `total_cmp` when a total order is required.",
+      "exception": "Exact float bit checks are acceptable when explicitly comparing IEEE 754 bit patterns.",
+      "source_sha256": "06c1860fb805c9a6ab7560ffaf29c35f2360ef54ed4cae336383a27efd5ddf72"
+    },
+    "RS-NUM-004": {
+      "title": "Model money, billing, time, and unit-bearing quantities with explicit precision and rounding",
+      "summary": "Never represent currency with binary `f32`/`f64`; encode minor units or fixed-point decimals, explicit rounding policies, monotonic vs wall-clock time, and explicit units.",
+      "exception": "Approximate analytics or visualization metrics may use floats when documented as non-accounting.",
+      "source_sha256": "0cbd29527f678ea4c8809e2cd07be939339457c68f8d9ac6be0934a42f9004e8"
+    },
+    "RS-OWN-001": {
+      "title": "Choose borrowing or ownership transfer according to actual ownership needs",
+      "summary": "Accept shared references (`&str`, `&[T]`, `&T`) for read-only inspection and take owned values only when storing, transforming, or transferring ownership.",
+      "exception": "Small `Copy` scalars and trait-mandated signatures may pass by value directly.",
+      "source_sha256": "bad2f72f04349cb73595385d91550830e9aecc2d41fc2deb189f7a4917643eee"
+    },
+    "RS-OWN-002": {
+      "title": "Structure borrow scopes around real read/write needs to avoid borrow conflicts",
+      "summary": "End shared borrows before mutating, split disjoint struct field borrows naturally, and avoid escaping conflicts via unnecessary clones or interior mutability.",
+      "exception": "Explicit snapshot isolation or legitimate single-threaded interior mutability may use dedicated patterns.",
+      "source_sha256": "fc38d2315d9a606a9114afade885d8ac56cef1c8afc31092134b064c3c6cb080"
+    },
+    "RS-OWN-003": {
+      "title": "Ensure every returned reference is backed by a sufficiently long-lived owner",
+      "summary": "Never attempt to return references to stack locals (`E0515`); return owned values, slices borrowed from inputs, or `'static` data matching the true lifetime.",
+      "exception": "Compile-time constants and static literals may legitimately return `&'static`.",
+      "source_sha256": "f56bfccdde093e907a9c527c1ed2a7d83012aee3a67d0913c52e98653c2fe4dd"
+    },
+    "RS-OWN-004": {
+      "title": "Do not tie unrelated input references and return values to the same lifetime",
+      "summary": "Keep transient lookup keys decoupled from returned catalog/container references so temporary keys do not over-constrain output lifetimes (`E0597`).",
+      "exception": "When the result may borrow either input, restrict its lifetime to the period for which both are available.",
+      "source_sha256": "87e9360bd8f6c6f33bf1d9e42935caef46557edbc30341dff7e26a622b5cd965"
+    },
+    "RS-OWN-005": {
+      "title": "Make `Clone` semantics (independent copy vs shared handle) and cost explicit",
+      "summary": "Distinguish deep value copies from reference-counted handle clones (`Rc::clone`/`Arc::clone`), avoid misleading mixed-ownership `#[derive(Clone)]`, and consider hot-path cost.",
+      "exception": "Cold-path configuration setup or test fixtures may prioritize clarity over micro-allocations.",
+      "source_sha256": "29dc99147bba33c24763c0396c75532c72d86cba77c491f18b3a51d3879c64d2"
+    },
+    "RS-STR-001": {
+      "title": "Respect UTF-8 byte, scalar, and grapheme boundaries; never slice blindly across bytes",
+      "summary": "Validate UTF-8 boundaries via `is_char_boundary` and `str::get` (MSRV 1.85 compatible) rather than raw `&s[..n]`, and distinguish bytes, `char`s, and user-perceived graphemes.",
+      "exception": "For proven ASCII input, any in-range byte offset is a scalar boundary. Prefer checked access if those assumptions could change.",
+      "source_sha256": "7d5b0f624ad9158d4f67fac4bb92b07676330d883a23fe540abfc7a26e57ad38"
+    },
+    "RS-STR-002": {
+      "title": "Select `&str`, `String`, `Cow`, `OsStr`, and `Path` cleanly between UTF-8 and OS text",
+      "summary": "Use `OsStr`/`OsString` and `Path`/`PathBuf` for OS paths and raw CLI args, convert explicitly at boundaries, and use `Cow<'a, str>` to avoid allocations on unmodified text.",
+      "exception": "Strict UTF-8 wire protocols may validate into `String`/`&str` immediately at ingress.",
+      "source_sha256": "41544a45bff83d91de04781736014befdd4f4c5a3da4d925645fb13ca6155560"
+    },
+    "RS-COL-001": {
+      "title": "Choose `Vec`, `HashMap`, `BTreeMap`, and `HashSet` by lookup, ordering, and determinism",
+      "summary": "Default to `Vec` for small/sequential data, `BTreeMap` when deterministic sorted output is required, and `HashMap` for expected O(1) lookup without relying on hash iteration order.",
+      "exception": "Specialized workloads may adopt domain-specific containers after measuring access patterns.",
+      "source_sha256": "f93becc876eab9bf5a804ad9529b804a84d1d757ec7f5a77c816161cb3ea4893"
+    },
+    "RS-ITER-001": {
+      "title": "Choose `iter`, `iter_mut`, and `into_iter` accurately and avoid redundant intermediate collections",
+      "summary": "Borrow collections with `iter()`/`iter_mut()` when preserving them, consume with `into_iter()` when transferring elements, and avoid needless intermediate `collect::<Vec<_>>()`.",
+      "exception": "Materializing an intermediate `Vec` is valid when releasing a borrow before mutation or sorting.",
+      "source_sha256": "d5674d0dbd1acd8c068907038d475d99b79fbad93bf77ae514c13a2e1125dbec"
+    },
+    "RS-ITER-002": {
+      "title": "Balance iterator chains against explicit loops by readability and real profiling",
+      "summary": "Prefer whichever form makes control flow, error propagation (`?`), and invariants clearest; never claim iterator chains are universally faster without measurement.",
+      "exception": "Measured hot loops may tune iteration structure based on profiling data.",
+      "source_sha256": "b1ea44697dfbb7b0532cb6ec09536f7f8f80f93e26c3930d418c7030ec11a6a1"
+    },
+    "RS-TYPE-001": {
+      "title": "Enforce domain invariants at construction boundaries using validated types",
+      "summary": "Keep invariant-bearing fields private, validate on construction (`TryFrom`/constructors), and avoid repeating ad-hoc checks across internal modules.",
+      "exception": "Simple passive DTOs without cross-field invariants need not wrap every primitive.",
+      "source_sha256": "342e04619cf3f8f3bc3809ba871fc426314e8b428b35b1bc16692639e5eb6816"
+    },
+    "RS-TYPE-002": {
+      "title": "Represent mutually exclusive states with enums rather than error-prone boolean flags",
+      "summary": "Encode state machines and variant-specific payloads in `enum` variants so impossible combinations cannot be constructed.",
+      "exception": "Independent orthogonal feature flags or bitfields may legitimately use booleans or bitsets.",
+      "source_sha256": "e9940a0922e296112fb02257d242061ff9e394eccdadef9d53d73eab945baa85"
+    },
+    "RS-TYPE-003": {
+      "title": "Leverage exhaustive pattern matching and avoid broad `_` wildcards that hide new variants",
+      "summary": "Match domain enums exhaustively so adding a variant flags every unhandled branch at compile time; use `let-else` for clean early returns.",
+      "exception": "Cross-crate `#[non_exhaustive]` enums and open integer ranges require explicit fallback arms.",
+      "source_sha256": "83c0a65472551cd7bc025823991f8385614add55bf38a458d534d1ab51ebd19a"
+    },
+    "RS-TYPE-004": {
+      "title": "Evaluate `#[non_exhaustive]` carefully across crate boundaries for evolving public types",
+      "summary": "Understand that `#[non_exhaustive]` only restricts external crates; apply it to open-ended public structs/enums expected to grow without SemVer breaks, not closed internal enums.",
+      "exception": "Closed algebraic sets (e.g., `Ordering`) should remain exhaustive.",
+      "source_sha256": "916e1de22e14b1a9e43b1fabea6e85244e65fff3a5ae8f2e5e7c2797bc46d1e1"
+    },
+    "RS-TRAIT-001": {
+      "title": "Prefer inherent methods for core behavior and introduce traits only for polymorphism or interop",
+      "summary": "Expose primary operations as inherent `impl` methods so callers need no extra imports; define custom traits only for multiple implementations, test seams, or std interop.",
+      "exception": "Extension traits (`*Ext`) are idiomatic when augmenting foreign types under orphan rules.",
+      "source_sha256": "3fbe3128dcf41ac1b18728c001de5e2d0017762f06c5adffeb1fe56a23d84332"
+    },
+    "RS-TRAIT-002": {
+      "title": "Trade off generics, `impl Trait`, and `dyn Trait` by dispatch, dyn compatibility, and compile cost",
+      "summary": "Start with concrete types, use generics/associated types for static polymorphism, and choose dyn-compatible `dyn Trait` for heterogeneous collections or compile-time control.",
+      "exception": "Embedded or hard-latency paths may favor static dispatch despite monomorphization size.",
+      "source_sha256": "601d04ec3fc7fa93a68a5cf4af00a842a0d1e6ba563fe7b4e09a0314631564ed"
+    },
+    "RS-TRAIT-003": {
+      "title": "Distinguish `From`/`TryFrom`, `AsRef`, `Borrow`, and `Deref` contracts and orphan rules",
+      "summary": "Use `From`/`TryFrom` for value conversions, `AsRef` for cheap reference views, `Borrow` only when `Eq`/`Ord`/`Hash` match, and reserve `Deref` for transparent, pointer-like views.",
+      "exception": "Newtype smart-pointer wrappers explicitly documented as transparent handles may implement `Deref`.",
+      "source_sha256": "9253e44c6aad2e7c47b47c232d601867cc37e9e150241c0ed3404a6435831fc3"
+    },
+    "RS-TRAIT-004": {
+      "title": "Restrain monomorphization bloat and premature abstraction; verify zero-cost claims",
+      "summary": "Split non-generic inner cores behind thin generic wrappers when functions are large, and remember zero-cost abstraction depends on inlining, layout, and build profile.",
+      "exception": "Tiny inline conversion adapters rarely require manual outline splitting.",
+      "source_sha256": "590f811314d96912cfbea2b504f922276cac7dfda1b029b1ea0c327601a8e101"
+    },
+    "RS-ERR-001": {
+      "title": "Preserve explicit failure semantics for recoverable input errors",
+      "summary": "Reject invalid or out-of-range inputs with typed `Result::Err`, keep previously committed state intact on failure, and never silently fall back to defaults.",
+      "exception": "Explicitly specified optional-default semantics must distinguish missing input from invalid input.",
+      "source_sha256": "08f9592495d6ebb4dd5797d377627802c19ee326db0e5a6c3a0cba1d38663bae"
+    },
+    "RS-ERR-002": {
+      "title": "Never rely on `unwrap` or `expect` to panic on recoverable error paths",
+      "summary": "Propagate recoverable errors via `Result` and `?`, inherit `[workspace.lints.clippy]` (`unwrap_used`/`expect_used = deny`), and avoid disguised `else { panic! }` bypasses.",
+      "exception": "Tests and localized statically-proven invariants with explicit rationale may use documented assertions.",
+      "source_sha256": "db01aa39b799116f27cbeb865398edc08faefa78ca0463b9f63b0d7fce01577a"
+    },
+    "RS-ERR-003": {
+      "title": "Distinguish `Option` (expected absence), `Result` (recoverable error), and `panic` (bug)",
+      "summary": "Use `Option` for normal absence, `Result` for failures callers can handle, and `panic!` only for violated internal invariants or unrecoverable bugs.",
+      "exception": "Short-lived prototyping scripts or test harnesses may assert aggressively on invalid fixtures.",
+      "source_sha256": "76b5883054cbd4a1bfc08060a5c09881f6780487621fc23aaaa481be1a8a4d3b"
+    },
+    "RS-ERR-004": {
+      "title": "Preserve error context and cause chains (`Error::source`) without swallowing or duplicating text",
+      "summary": "Implement `Display` + `core::error::Error` with `source()` for wrapped errors, avoid concatenating the child message into both `Display` and `source()`, and keep messages sanitized.",
+      "exception": "Leaf domain errors without underlying causes return `None` from `source()`.",
+      "source_sha256": "5f10de45b243a6805b7d5ba27761187f889e535e33b57ca5de01e94970626722"
+    },
+    "RS-ERR-005": {
+      "title": "Understand panic unwind vs abort boundaries and separate library vs application error tools",
+      "summary": "Never assume `panic = \"unwind\"` universally, keep panics from crossing FFI, and distinguish structured library errors from contextual application boundary errors.",
+      "exception": "Embedded or single-purpose binaries explicitly configured with `panic = \"abort\"` follow abort contracts.",
+      "source_sha256": "0e8ef0bbf8e9e06883733e7587d460f0dbf22dcf6c63e59e63bb0becc0657f12"
+    },
+    "RS-RES-001": {
+      "title": "Choose `Box`, `Rc`, `Arc`, and `Weak` by ownership topology and prevent reference cycles",
+      "summary": "Prefer single ownership and `Box` first, use `Rc`/`Arc` only for genuine shared ownership, break back-edges with `Weak`, and write `Rc::clone`/`Arc::clone` explicitly.",
+      "exception": "Dense graph topologies may prefer index-based arenas over pointer reference counting.",
+      "source_sha256": "97557fb0890e5371f67700e16aaaa97b60b9cdc461d4ecf1ff3dc5f98e259245"
+    },
+    "RS-RES-002": {
+      "title": "Use `Cell`/`RefCell` under strict scope discipline to prevent runtime borrow panics",
+      "summary": "Prefer `Cell` for small `Copy` state, keep `RefCell` borrow guards minimal, never invoke re-entrant callbacks while holding a borrow guard, and prefer `try_borrow`/`try_borrow_mut` at contested boundaries.",
+      "exception": "Strictly private single-statement `RefCell` accesses with zero external callbacks are low risk.",
+      "source_sha256": "f624b72e2edf4209ce27044fca03a5d55f0341202a145484f34bf187d6c90d22"
+    },
+    "RS-RES-003": {
+      "title": "Use RAII/`Drop` for local cleanup and expose explicit fallible `close`/`flush`/`commit` methods",
+      "summary": "Release local guards automatically in `Drop` without panicking during unwind, and provide explicit `Result`-returning methods whenever finalization can fail meaningfully.",
+      "exception": "Pure in-memory resource counters with infallible release need no fallible `close` method.",
+      "source_sha256": "ea3a0d1c552f9142a14acdf4194f4e2ee1c3c8e6b534bd92425bb66b288afd8d"
+    },
+    "RS-RES-004": {
+      "title": "Never assume destructors always run on abort/leak or equate `Drop` with external rollback",
+      "summary": "Safe Rust allows leaking values (`mem::forget`, cycles, `SIGKILL`, `panic = \"abort\"`); unsafe soundness must never depend on `Drop`, and distributed resources require leases/idempotent recovery.",
+      "exception": "Process-local OS handles reclaimed on process exit may rely on `Drop` during normal uptime.",
+      "source_sha256": "90c6bd8dabdec4c4c3e95fc3eb739cf2fd631d63f86c8b7e31ba98ccb24fba3b"
+    },
+    "RS-MEM-001": {
+      "title": "Understand stack/heap layout and move semantics; avoid bloated enum variants or extra indirection",
+      "summary": "Consider boxing rare oversized enum variants (including large error payloads), avoid redundant `Box<Vec<T>>`/`Box<String>`, and verify large move costs with `size_of` and profiling.",
+      "exception": "Startup-only configuration structs need not add indirection for minor stack savings.",
+      "source_sha256": "1b55373a5c8cbe089770d72474b558dead26b9a328af7c1131dc8df061a03947"
+    },
+    "RS-MEM-002": {
+      "title": "Use `with_capacity` and buffer reuse on hot paths while bounding untrusted capacities",
+      "summary": "Preallocate for known bounded sizes and reuse scratch buffers with `.clear()`, but NEVER pass unvalidated external lengths straight to `Vec::with_capacity` (single-packet OOM risk).",
+      "exception": "Short cold-path collections can use simple `Vec::new()` or `vec![...]` for clarity.",
+      "source_sha256": "3bea66cbb866bbbf4190c564f8bd9e6c46d848c55405ed7741d90de3962649dd"
+    },
+    "RS-MEM-003": {
+      "title": "Weigh memory, cloning, and latency pragmatically instead of forbidding every allocation",
+      "summary": "Treat cloning and heap allocation as normal tools for clear ownership on cold paths; optimize hot paths based on real measurement and shrink long-lived peak buffers when needed.",
+      "exception": "Embedded and hard real-time applications may impose stricter allocation budgets. Check the target and allocator contract.",
+      "source_sha256": "c648ba01a155421570c9800e3f7a21c4167efd45ff865d7321813a03e9a2c6a8"
+    },
+    "RS-CON-001": {
+      "title": "Respect `Send`/`Sync` and `Arc` boundaries; choose channels, locks, or atomics by contention",
+      "summary": "For cross-thread sharing through `Arc<T>` with the default allocator, verify `T: Send + Sync`. Protect coupled fields under one lock, use channels for handoff and measure before preferring `RwLock`.",
+      "exception": "Thread-local state that is never shared need not pay for `Arc` or a mutex.",
+      "source_sha256": "44f74ad3f8c129631d147afdba119b12fa6b26b54701809aa94bab4aad7e4f41"
+    },
+    "RS-CON-002": {
+      "title": "Minimize lock critical sections, fix multi-lock ordering, and handle `PoisonError` explicitly",
+      "summary": "Keep blocking I/O and external callbacks out of critical sections. Order locks consistently and handle poisoning explicitly. Standard `RwLock` poisoning concerns write guards. Poisoning is advisory, not a safety proof.",
+      "exception": "Fail-fast components may propagate poisoning into controlled shutdown rather than silently ignoring it.",
+      "source_sha256": "6a4edf6b58faeceec2070897487e83da74f2368c81915bea812ef4958c62e0dc"
+    },
+    "RS-CON-003": {
+      "title": "Match atomic memory orderings (`Relaxed`/`Acquire`/`Release`/`AcqRel`/`SeqCst`) to real protocols",
+      "summary": "Use `Relaxed` for independent counters. An acquire must observe the release or its release sequence to synchronize publication. Justify CAS failure ordering and any need for a sequentially consistent order.",
+      "exception": "Conventional business concurrency should prefer `Mutex`, `OnceLock`, or channels over custom lock-free atomics.",
+      "source_sha256": "182c7d90f0ce7e825340916c200f8a3394fc260c94fea491636e0de198431433"
+    },
+    "RS-CON-004": {
+      "title": "Do not equate data-race freedom with business correctness; test final shared invariants deterministically",
+      "summary": "Rust prevents data races, not logical race conditions; synchronize concurrent tests with `Barrier`/channels (zero `thread::sleep`) and assert final shared invariants after joining all threads.",
+      "exception": "Dedicated timer/timeout tests should use virtual clocks or bounded synchronization rather than arbitrary sleeps.",
+      "source_sha256": "fbc92b9a0c176ccd9bf22637ccfa151cd196e86d6b9b9c6356f740117c8b00fb"
+    },
+    "RS-ASYNC-001": {
+      "title": "Understand lazy `Future` polling and separate Rust async language features from runtime APIs",
+      "summary": "Calling an `async fn` evaluates arguments and creates a future whose body runs only when polled; keep libraries runtime-agnostic or explicitly document runtime dependencies without presenting Tokio APIs as language guarantees.",
+      "exception": "Application binaries committed to one runtime may use its concrete utilities directly.",
+      "source_sha256": "6592a533a34817600a4e641999e57a26a8d73329fc23914be3b2080de9bdd7d8"
+    },
+    "RS-ASYNC-002": {
+      "title": "Never block async executor worker threads with long synchronous I/O or heavy CPU work",
+      "summary": "Offload blocking file I/O, synchronous DB drivers, `std::thread::sleep`, and long CPU loops to `spawn_blocking` or dedicated thread pools so executor workers do not starve.",
+      "exception": "Brief bounded work may run inline after considering executor load and the latency budget.",
+      "source_sha256": "22c0b3a143b6210cf4f90f9295124bab07b73d2a5cbf9cf5eb391f7b5ec64dec"
+    },
+    "RS-ASYNC-003": {
+      "title": "Choose sync vs async locks carefully and never hold a synchronous lock guard across `.await`",
+      "summary": "Use short-lived `std::sync::Mutex` dropped strictly before any `.await`; adopt async locks only when holding exclusive access across `.await` is genuinely required.",
+      "exception": "Explicitly audited async I/O handles serialized across `.await` may use runtime async `Mutex`.",
+      "source_sha256": "4726af9ca56069e0e72363e64d960db89db4da62509531713353d7db7be504c9"
+    },
+    "RS-ASYNC-004": {
+      "title": "Manage spawned task handles, errors, and lifetimes; dropping `JoinHandle` detaches rather than cancels",
+      "summary": "Track workers and their supervisor. Dropping a Tokio `JoinHandle` detaches the task. Await shutdown and distinguish successful work, business errors, panics and cancellation. Dropping the sample runner requests cleanup without waiting for it.",
+      "exception": "Process-lifetime daemon tasks must bind top-level cancellation tokens and join during shutdown.",
+      "source_sha256": "0b20fd21f85793663add73389070dfc5f478e7175b887f6627cd01270a3b17b6"
+    },
+    "RS-ASYNC-005": {
+      "title": "Distinguish dropping owned futures, `&mut Future` borrows, and task aborts; audit cancellation safety",
+      "summary": "Dropping an owned ordinary future destroys its state. Dropping a borrow leaves the future available. An abort request can lose to completion. Await the handle and avoid recreating partial reads inside `select!`.",
+      "exception": "Discard partial reads only when abandoning the session safely. Already committed effects still need reconciliation.",
+      "source_sha256": "2aeca378fec6294f5d3328dc5c99e6ebd3cb3ff1154c71a2460918d39af58e4d"
+    },
+    "RS-ASYNC-006": {
+      "title": "Apply explicit timeouts and cooperative cancellation; timeouts do not prove remote non-execution",
+      "summary": "Bound external waits. Tokio timeouts cannot preempt a non-yielding poll. A timed-out write has an unknown outcome. Verify it before retrying. Running `spawn_blocking` jobs need cooperative shutdown.",
+      "exception": "Long-lived streaming subscriptions use heartbeats, idle timeouts, and explicit shutdown signals.",
+      "source_sha256": "f078853aa9753182475abdb7db2d1e9d460cb3e5a5fc66c23574ece23d7466df"
+    },
+    "RS-ASYNC-007": {
+      "title": "Require idempotency before automatic retries, with max attempts, deadline, backoff, and partial-success handling",
+      "summary": "Retry only transient errors on idempotent/idempotency-keyed operations with bounded attempts, total deadline, and jittered exponential backoff; handle partial batch failures explicitly.",
+      "exception": "In-memory CAS retry loops have no external side effects but still watch contention bounds.",
+      "source_sha256": "4dc1ee9113fd87efe1e51fd29821df0885ce6137e414abfdc741c32e7c874857"
+    },
+    "RS-ASYNC-008": {
+      "title": "Enforce bounded channels, concurrency backpressure, and drainable graceful shutdown",
+      "summary": "Keep cancellation responsive even at full capacity. Use bounded queues and cap concurrent work. The sample rejects overload in `try_submit`, waits for batch capacity and reconciles each accepted job once, including cancellations before first poll.",
+      "exception": "Statically tiny bounded control-plane signaling channels may use unbounded channels when documented.",
+      "source_sha256": "ca36ce6c3a0ce3b3c73991266024d2b6c86265018300e4354e7da6e537688cd3"
+    },
+    "RS-UNSAFE-001": {
+      "title": "Restrict `unsafe` to justified low-level boundaries and keep `unsafe` blocks minimal",
+      "summary": "Default to `#![forbid(unsafe_code)]` in ordinary crates; allow `unsafe` only for FFI, low-level primitives, or measured hot paths, and keep functions `unsafe fn` whenever caller preconditions cannot be checked.",
+      "exception": "Dedicated `*-sys`/driver crates isolate `unsafe` in private raw modules beneath safe wrappers.",
+      "source_sha256": "1a2fa7dca8cb4e267b8c5af41197ff41f19ebbeb12369e67cd6d948b5c298865"
+    },
+    "RS-UNSAFE-002": {
+      "title": "Document every `unsafe` block with `// SAFETY:`, every `unsafe fn`/`trait` with `# Safety`, and isolate ops in Edition 2024",
+      "summary": "Write substantive per-precondition `// SAFETY:` proofs, `# Safety` API sections, and explicit inner `unsafe {}` blocks inside `unsafe fn` bodies matching Edition 2024 `unsafe_op_in_unsafe_fn`.",
+      "exception": "No exceptions: every `unsafe` item requires explicit safety contracts and review.",
+      "source_sha256": "811a7f423785097dbce1ef99a20117d70149bf78bf49cda0ea138a6f747bc05d"
+    },
+    "RS-UNSAFE-003": {
+      "title": "Uphold pointer validity, alignment, ZST, `UnsafeCell` aliasing, `MaybeUninit`, and `Send`/`Sync` soundness",
+      "summary": "Check validity, alignment and aliasing even for zero-sized types. Do not mutate an ordinary shared byte slice, even if its backing storage contains `UnsafeCell`. Justify unsafe auto-trait implementations independently of experimental aliasing models.",
+      "exception": "No exceptions: memory soundness holds top conflict-resolution priority.",
+      "source_sha256": "849ed1a2c36bb6daf5791948f963aa41b7b856337c419e970fd41bdb3de94208"
+    },
+    "RS-UNSAFE-004": {
+      "title": "Write conservative pointer provenance code and state Miri verification boundaries honestly",
+      "summary": "Avoid relying on unsettled aliasing edge cases (Stacked/Tree Borrows), use explicit provenance APIs within MSRV, and never present Miri (not integrated here) as an absolute UB proof or FFI verifier.",
+      "exception": "Crates enforcing `#![forbid(unsafe_code)]` need no Miri pipeline.",
+      "source_sha256": "3ba2f66f752aeba9fda999d10310003f5cc2c9743256948a4303173b993ff5d1"
+    },
+    "RS-FFI-001": {
+      "title": "Specify explicit `extern` ABIs, use Edition 2024 `unsafe extern`/`#[unsafe(...)]`, and block panics across `extern \"C\"`",
+      "summary": "Edition 2024 requires unsafe extern blocks and unsafe attribute syntax for attributes such as `no_mangle`. Specify the ABI explicitly as a project policy. Do not let exceptions cross non-unwinding boundaries.",
+      "exception": "Embedded `panic = \"abort\"` targets whose host contract mandates abort may omit `catch_unwind`.",
+      "source_sha256": "3258453e6ef3b501f472dffad5e0e0976c596554cf843bca3a4a87d2ea5a124b"
+    },
+    "RS-FFI-002": {
+      "title": "Annotate cross-language layouts with `#[repr(C)]`/`#[repr(transparent)]` and verify every field's C ABI",
+      "summary": "Never pass `#[repr(Rust)]` structs across FFI, verify every nested field is C-ABI compatible (avoiding `String`/`Vec`), validate raw integers before converting to Rust enums, and watch `c_char`/`c_long` platform widths.",
+      "exception": "Opaque Rust pointers never dereferenced by C need not be `#[repr(C)]`.",
+      "source_sha256": "35fe3eb9fb95f63d82bcc40df9eb2d9f2c6d18cb3cc86c06835d76c216a040f9"
+    },
+    "RS-FFI-003": {
+      "title": "Enforce null checks, scoped lifetimes, zero-length slice safety, and allocator ownership across FFI",
+      "summary": "Bind borrowed bytes to a callback or owner. Check non-nullness, alignment, initialization, one allocation, byte size and address wrap. No writes during an ordinary shared borrow, including reentrant C callbacks or locked writes. Pair ownership transfers with the correct deallocator.",
+      "exception": "Only map `(NULL, 0)` to an empty slice when the protocol permits it. Never pass null to `from_raw_parts`, even for zero length.",
+      "source_sha256": "2b91690c6f0fe150565d92915675c2608827281bbe40fb65abf61ec9604ba521"
+    },
+    "RS-FFI-004": {
+      "title": "Isolate raw FFI declarations in a `sys` layer and expose safe RAII wrappers",
+      "summary": "Keep raw pointers, error codes, and extern declarations inside private `sys` or `*-sys` crates, converting them to typed Rust errors and RAII handles with optional documented escape hatches.",
+      "exception": "Pure auto-generated `*-sys` binding crates explicitly exist only to expose raw declarations.",
+      "source_sha256": "d62d1d663d09d76eea54e1c9646849fb9f8c54d1c92ea91c22ae72cf27344f2e"
+    },
+    "RS-MACRO-001": {
+      "title": "Prefer functions and generics before declarative macros, and reserve proc macros as a last resort",
+      "summary": "Follow the complexity ladder (functions -> generics/traits -> `macro_rules!` -> proc macros) to preserve IDE support, type errors, and compile speed.",
+      "exception": "Standard derive ecosystems (e.g., `serde::Deserialize`) or genuinely boilerplate-heavy syntax DSLs justify macros.",
+      "source_sha256": "98fec353f3a2a7b24535bd379089669a54af871733d9cf954a6231f822c8f10b"
+    },
+    "RS-MACRO-002": {
+      "title": "Prevent double evaluation, hygiene leaks, fragile paths, and poor error spans in macros",
+      "summary": "Bind macro expression arguments once, use `$crate::` and `::core::` fully qualified paths, avoid leaking hidden variables, and attach proc-macro diagnostics to accurate source `Span`s.",
+      "exception": "Explicitly documented control-flow macros that intentionally re-evaluate predicates must state so clearly.",
+      "source_sha256": "b3b7162e9643335c1944e63e6be56861f1131df2630c2bc2809fb375198d76a1"
+    },
+    "RS-MACRO-003": {
+      "title": "Constrain `build.rs` and code generation to `OUT_DIR`, explicit inputs, determinism, and offline builds",
+      "summary": "Never mutate tracked `src/` files or access the network inside `build.rs`, emit precise `cargo::rerun-if-changed=` directives, and keep generated output deterministic.",
+      "exception": "Offline repository generators (like `scripts/generate.py`) run explicitly outside `cargo build` and verify zero drift.",
+      "source_sha256": "aa214d09ea0865fc845f2e29a7f887de3786708858e79e1924ae1941d1e36fbd"
+    },
+    "RS-API-001": {
+      "title": "Choose error type representations based on caller recovery needs",
+      "summary": "Give library callers structured enums or queryable error structs implementing `Debug + Display + Error` (like `RetryConfigError`), while keeping application boundaries pragmatic; defer `#[non_exhaustive]` decisions to `RS-TYPE-004`.",
+      "exception": "One-off CLI binaries or scripts may collapse library errors into user diagnostics and explicit exit codes.",
+      "source_sha256": "da0dfe65c566c3d355e09fb765657e7b4aa70d23ad0cf12a281c04ec03262468"
+    },
+    "RS-API-002": {
+      "title": "Minimize reachable public API surface, uphold SemVer contracts, and protect invariants",
+      "summary": "Distinguish crate-root-reachable `pub` items from private-module `pub`, keep invariant fields private, check breaking trait/generic/field rules against Cargo SemVer, and use sealed traits when needed.",
+      "exception": "Open passive DTO structs may expose public fields when SemVer evolution trade-offs are documented.",
+      "source_sha256": "0951d25ba58f67860622fd05c9c141cd50d0b39a95b93fdcf38a24425cef2ba4"
+    },
+    "RS-API-003": {
+      "title": "Guard public `Send`/`Sync` auto-trait contracts and control third-party types in public APIs",
+      "summary": "Add compile-time `Send + Sync` static assertions in tests for concurrent public types, and wrap unstable `0.x` third-party types rather than leaking them as public dependencies.",
+      "exception": "Single-threaded types and dedicated ecosystem adapter crates may document intentional deviations.",
+      "source_sha256": "e822ca87539d7d7c63f6518ae862c919c64e49bcb54c4fd9fb088a3b323cc7ea"
+    },
+    "RS-API-004": {
+      "title": "Separate library and application MSRV policies and standardize deprecation windows",
+      "summary": "Declare and CI-test `rust-version` for libraries while pinning toolchains for applications; use `#[deprecated(since = ..., note = ...)]` with clear migration paths before removals.",
+      "exception": "Critical security fixes requiring newer dependencies may raise MSRV with clear release notes.",
+      "source_sha256": "bed69b3c5ebf462020b95a14203105bc74edbe7ad6e98e8dfa44c9bddd2235e1"
+    },
+    "RS-CARGO-001": {
+      "title": "Clarify package/crate/workspace/target roles and lock Edition, MSRV, Resolver 3, and `Cargo.lock`",
+      "summary": "Standardize multi-package repos via a root virtual Workspace (`resolver = \"3\"`, `[workspace.package]`, `[workspace.lints]`) and `rust-toolchain.toml`, knowing `Cargo.lock --locked` locks dependency resolution rather than byte-identical builds.",
+      "exception": "Intentional diagnostic failure fixtures stay isolated outside normal Workspace `members`.",
+      "source_sha256": "46e082b7e742e829f241282bd921eaf45a895533a391ba9f34ed9a0e9f20c302"
+    },
+    "RS-CARGO-002": {
+      "title": "Centralize lints via `[workspace.lints]` inheritance and curate Clippy lints pragmatically",
+      "summary": "Require `[lints] workspace = true` in every member, never enable entire `clippy::restriction` or blindly suppress all warnings, and scope justified exceptions narrowly with `reason`.",
+      "exception": "Auto-generated FFI bindings (`bindgen`) may suppress style lints inside the generated module only.",
+      "source_sha256": "f93b28332cecbc320e3c3c458ba08b02c95ca7c2b43d1b151d89a44b3a2818c7"
+    },
+    "RS-CARGO-003": {
+      "title": "Design Cargo Features to be additive by default and test beyond `--all-features`",
+      "summary": "Design additive features. Under Resolver 3, consider target selection, separate host build and proc-macro dependencies, and when dev-dependencies participate. Test default, minimal, individual and combined configurations.",
+      "exception": "Top-level application binaries never unified as library dependencies may document binary-only switches.",
+      "source_sha256": "2c94ca4bed5a2c624ea76ef00bf1d426868e13507d214f8b6c8cb99ee1d3552b"
+    },
+    "RS-CARGO-004": {
+      "title": "Evaluate third-party dependencies by necessity, provenance, license, MSRV, and maintenance cost",
+      "summary": "Avoid heavy crates for trivial stdlib tasks, verify SPDX license compatibility and MSRV alignment, trim default features, and never claim zero vulnerabilities without full audit evidence.",
+      "exception": "Cryptography, TLS, standard protocols, and complex date/time should prefer audited ecosystem crates.",
+      "source_sha256": "a2c24cbe4ec3fd71de476f3b05e67ea1ad8a7c06b41db4f3b6c80c56d4a7a7d8"
+    },
+    "RS-WEB-001": {
+      "title": "Validate external Web inputs strictly, bound payload sizes, and return sanitized structured errors",
+      "summary": "Convert untrusted HTTP/RPC inputs into validated domain types at ingress, enforce body/header/rate/timeout limits, and never leak stack traces, SQL, or internal paths in 5xx responses.",
+      "exception": "Explicitly isolated local development builds may expose richer diagnostics while keeping production sanitized.",
+      "source_sha256": "42dcd71934c78bb2a39742a15fb4f6bb0d2af8aea7fa94795fd5dccd25af30e1"
+    },
+    "RS-SER-001": {
+      "title": "Define Serde contracts for missing fields, `null`, defaults, unknown fields, and format boundaries",
+      "summary": "Validate strict files and extensible API DTOs through `TryFrom`. Use `default` with `deserialize_with` to preserve missing, null and explicit PATCH values. Validate before updating so invalid patches leave state unchanged.",
+      "exception": "Internal disposable test fixtures may simplify DTO layering without masking assertion intent.",
+      "source_sha256": "d0c89cab1e4c80a5b8b532215dcb4d141f4d3d8bcbb432c9126d15bb92a1a3c8"
+    },
+    "RS-DB-001": {
+      "title": "Configure DB pools and timeouts explicitly and never execute non-rollbackable network I/O inside transactions",
+      "summary": "Bound max connections, acquire timeout, and statement timeout; keep DB transactions short without embedded HTTP/RPC calls (use Transactional Outbox) and explicitly await async rollbacks on critical paths.",
+      "exception": "Read-only offline reporting replicas may use dedicated isolated pools for long read snapshots.",
+      "source_sha256": "f8a53ebe74a36767f43779be028d6cf26ee8f3f60b02ca1b0e65074a84a0adc3"
+    },
+    "RS-DB-002": {
+      "title": "Guarantee persistence consistency via idempotency keys, DB unique/atomic updates, bounded paging, and post-failure checks",
+      "summary": "Replace check-then-act races with `UNIQUE` constraints and conditional `UPDATE ... WHERE`, enforce bounded pagination and batch queries (no N+1), and re-query persisted state after failure tests.",
+      "exception": "Tiny statically bounded dictionary tables may load in one bounded query with caching.",
+      "source_sha256": "21b60aa9a05fab1648a3eeb4d5d867c5918078de53ff990fa92bda480641bda5"
+    },
+    "RS-OBS-001": {
+      "title": "Use structured logs, async span instrumentation, single-boundary error logging, and low-cardinality metrics",
+      "summary": "Emit structured key-value events, propagate spans via `Instrument` rather than sync guards across `.await`, log errors once at the handling boundary, and keep high-cardinality IDs out of metrics labels.",
+      "exception": "Short-lived local CLI tools may emit clean human-readable `stderr` diagnostics.",
+      "source_sha256": "3cb87567c8022a5e5a6781adfaec17ff05c6f9eeeec7aa8e2f28da881c3da12d"
+    },
+    "RS-OBS-002": {
+      "title": "Never leak credentials, tokens, PII, or secret connection strings in logs, `Display`, or `Debug`",
+      "summary": "Never auto-derive `Debug` on structs holding secrets; implement redacted `Debug` (`<redacted>`) or secret wrappers and use explicit placeholders in tests and docs.",
+      "exception": "No exceptions: raw secrets must never be printed or logged.",
+      "source_sha256": "aadea9aa431827f176b95f066f98bb906bee73f7c8111c5310ab7664b2e255c9"
+    },
+    "RS-OBS-003": {
+      "title": "Fail fast with explicit non-zero exit codes on startup/config errors and supervise background tasks",
+      "summary": "Reject invalid startup config before serving traffic (e.g., CLI exit codes `0`/`2`/`64`), observe background task panics/exits explicitly, and separate per-request degradation from corrupted-process shutdown.",
+      "exception": "Explicitly optional auxiliary telemetry modules may degrade with prominent alerts when documented.",
+      "source_sha256": "941918f9ffe9bceecfce763bb4bdb3a06d819f1fc19400e556056ed479b2f2fe"
+    },
+    "RS-PERF-001": {
+      "title": "Define measurable targets and real profiling baselines before optimizing; prioritize algorithms and layout",
+      "summary": "Profile real workloads first, eliminate algorithmic and allocation hotspots before micro-optimizing, and clearly separate complexity analysis from measured benchmark data.",
+      "exception": "Ordinary choices such as borrowing an input need no benchmark unless a performance claim is made.",
+      "source_sha256": "8e6d2a07f1a8a645e8d5c2e0c91922336c69466b9dd32cbe00bc1425f8ace36f"
+    },
+    "RS-PERF-002": {
+      "title": "Benchmark in explicit release profiles with `black_box` (best-effort) and representative inputs",
+      "summary": "Never draw performance conclusions from debug builds, wrap benchmark inputs/outputs with `std::hint::black_box` (noting its best-effort boundary), and never claim unintegrated Criterion gates.",
+      "exception": "Macro end-to-end load tests measure full release services without internal `black_box` calls.",
+      "source_sha256": "6129ba21a02078096b5dc99f421477ca6b35f077591ab5defdc7aa833b20c40d"
+    },
+    "RS-PERF-003": {
+      "title": "Never fabricate performance numbers; weigh compile time/binary size without weakening safety or contracts",
+      "summary": "Ban invented speedup percentages or latency numbers completely; never trade soundness, validation, or public API contracts for speed, and evaluate LTO/monomorphization trade-offs honestly.",
+      "exception": "No exceptions: fabricated performance claims and soundness regressions are strictly forbidden.",
+      "source_sha256": "7e4fd675dd80c3f8081ba7b937d795ae14a8a84a5a1c1a91cd2d89103589bd71"
+    },
+    "RS-TEST-001": {
+      "title": "Layer unit, integration, contract, and doc tests covering normal, edge, invalid, and post-failure state",
+      "summary": "Cover normal, boundary, invalid, and concurrent failure paths across all four Rust test layers, verify post-failure observable state, and keep tests deterministic (no `sleep`/network/hash-order flakiness).",
+      "exception": "Unreproducible hardware faults may use controlled trait-based fault injection with documented boundaries.",
+      "source_sha256": "fc0dfbcf6ee5efd39867839b861e20aee6b8c08437b1cfbd5353a0600f01df58"
+    },
+    "RS-TEST-002": {
+      "title": "Validate expected compile/lint failures with exact diagnostic codes, targets, and primary spans",
+      "summary": "Never count arbitrary non-zero compile failures as passes; parse Cargo JSON (`--message-format=json`) for exact error/lint codes, target identity, and spans, knowing stable rustdoc `compile_fail,E0382` does not verify exact error codes.",
+      "exception": "Avoid brittle full-sentence matching on compiler prose that may change across versions.",
+      "source_sha256": "ef36548c525826de940f997c57a6cdbf889d221ad2227ed45118243b48acd6b5"
+    },
+    "RS-TEST-003": {
+      "title": "Forbid deleting tests, weakening assertions, or hiding ignored targets; verify real non-zero execution",
+      "summary": "Require actual execution by package, test identity, profile and toolchain. Guard registered unit tests, integrations and doctests against deletion, skipping and substitution.",
+      "exception": "Downstream optional environment tests may document skips separately. The registered sample suites require zero skips.",
+      "source_sha256": "1ddb823a273e29ccf9c9a57ea9242cf4f663ddf483f9aff82e2e854de4dc3c09"
+    },
+    "RS-TEST-004": {
+      "title": "Clarify roles of `cargo test`, `rustdoc`, `cargo-nextest`, Miri, and benchmarks and report gaps honestly",
+      "summary": "Distinguish each quality tool's actual scope (e.g., `cargo-nextest` does not run doctests) and never claim unintegrated tools or untested platforms as verified.",
+      "exception": "Large downstream repos may adopt `cargo-nextest` alongside explicit `cargo test --doc`.",
+      "source_sha256": "4b3cd008c48ad4c7f1f3d31d162f09539e60c7a28f309219cf98164f47c97aed"
+    },
+    "RS-AGT-001": {
+      "title": "Forbid AI from silently altering business semantics or error contracts to pass compilation or Clippy",
+      "summary": "Reject AI edits that replace `unwrap()` with `unwrap_or_default()`/`unwrap_or(...)` (like overwriting retries to `Ok(0)` in `bad_default_fallback`) instead of properly propagating `Result`.",
+      "exception": "Documented optional-default contracts must test missing-value defaults separately from invalid-input errors.",
+      "source_sha256": "0428f2dee705b8e41dd6f2fa20a7a213a1a2a6cb8d7e3f0c50ec8036d617a7b3"
+    },
+    "RS-AGT-002": {
+      "title": "Require AI to probe real toolchain, Edition, MSRV, Features, and target platform before editing",
+      "summary": "Read manifests, `rust-toolchain.toml`, and `git status`, probe exact tool versions before coding, and never infer fixed versions from the `stable` alias or introduce post-MSRV APIs.",
+      "exception": "Pure typo-only prose edits that touch no code, commands, or version facts may skip full builds if explicitly noted.",
+      "source_sha256": "827edbd144e3edac8e7e2a133435c0be820f94f3feb98cd6349fba0e4e4df5d6"
+    },
+    "RS-AGT-003": {
+      "title": "Forbid AI from piling on `.clone()` or `.to_owned()` merely to silence borrow-checker errors",
+      "summary": "Fix ownership boundaries and borrow scopes first; require explicit justification for non-trivial clones and use `Rc::clone`/`Arc::clone` for shared handles.",
+      "exception": "Low-frequency config initialization or test setup may favor readability over trivial allocations.",
+      "source_sha256": "578a7f5b8ed31a1332d1a95423c6a5b36988df17cc4b0604c8e4fa09a50b8579"
+    },
+    "RS-AGT-004": {
+      "title": "Forbid AI from introducing `Arc`, `Mutex`, `RefCell`, `'static`, or `Box::leak` without real topology need",
+      "summary": "Reject unnecessary `Arc<Mutex<T>>`, `Rc<RefCell<T>>`, redundant `'static` bounds, or request-path `Box::leak` introduced solely to dodge normal borrowing.",
+      "exception": "Small process-level one-time static initialization should prefer `OnceLock`/`LazyLock`.",
+      "source_sha256": "1d7ce3724db722688340c45fe8ca3d28c295ce3ff05dc5638a3d8bdaee3db0f6"
+    },
+    "RS-AGT-005": {
+      "title": "Forbid AI from adding production `unwrap()`, `expect()`, `panic!`, raw indexing, or lossy casts",
+      "summary": "Block both direct `unwrap`/`expect` and disguised bypasses (`else { panic!() }`, `slice[0]`, `&s[..n]`, unvalidated `as` narrowing) on production paths.",
+      "exception": "Unit tests and statically proven invariants with narrow rationale follow `RS-ERR-002` exceptions.",
+      "source_sha256": "5e1574520c91033b1ed2ceb0b02b4cc992f604feabd19f9091ca8a614235dd3c"
+    },
+    "RS-AGT-006": {
+      "title": "Forbid AI from introducing `unsafe` to bypass borrow checking, lifetimes, or unmeasured speedups",
+      "summary": "Never remove `#![forbid(unsafe_code)]`, use `transmute` on lifetimes, or add `get_unchecked` without explicit maintainer authorization and complete Chapter 13-14 safety proofs.",
+      "exception": "Explicitly authorized FFI/low-level tasks must satisfy all `RS-UNSAFE-*` and `RS-FFI-*` rules.",
+      "source_sha256": "77870fbb5c2e695319ee716a7c5b5e364bea282f049b27d46ae3b7b58507ea39"
+    },
+    "RS-AGT-007": {
+      "title": "Forbid AI from weakening lints, disabling gates, or silently bumping MSRV/Edition to get green builds",
+      "summary": "Never add `allow(warnings)`/`allow(clippy::all)`, drop `[lints] workspace = true`, remove `-D warnings`, or bump `rust-version` without explicit authorization.",
+      "exception": "Maintainer-authorized baseline upgrade tasks update policies, manifests, CI, and tests together.",
+      "source_sha256": "5054578d84ed7f5dbb55e1dbc60c8b818f01ec93891f1d5758335cc4acb384be"
+    },
+    "RS-AGT-008": {
+      "title": "Forbid AI from adding or upgrading third-party dependencies or proc-macro crates without evaluation",
+      "summary": "Never add unrequested crates or hallucinated crate/feature names; require necessity, provenance, license, MSRV, and maintenance assessment plus `--locked` verification.",
+      "exception": "Explicitly authorized isolated ecosystem samples (such as `ecosystem/`) still pin exact verified versions.",
+      "source_sha256": "df0c86b6bd57a955f7d3bb655902aa0299275c963315fd55780bf6ce6314c206"
+    },
+    "RS-AGT-009": {
+      "title": "Require AI concurrency/async edits to uphold task handles, cancellation safety, timeouts, and deterministic tests",
+      "summary": "Check join ownership and terminal accounting, cancel safely at capacity, avoid blocking executors, reconcile unknown outcomes before retries and use deterministic handshakes in tests.",
+      "exception": "Timer-under-test specs should use virtual clocks or deterministic synchronization.",
+      "source_sha256": "80119bf2814c0d1072f17b862bf690d1c810a8a3344facb238220e50f6844856"
+    },
+    "RS-AGT-010": {
+      "title": "Require AI edits to protect public API SemVer, serialization contracts, and DB transaction atomicity",
+      "summary": "Keep public signatures, `Send`/`Sync`, Serde field contracts, and DB atomic updates intact; synchronize all producers, consumers, tests, and docs instead of leaving single-sided drift.",
+      "exception": "Unreleased private internal types may be cleanly replaced when all in-repo callers update together.",
+      "source_sha256": "9cb33696308ff74fd8e16dd2c56fc222996dd28b4b63b40d73fb3f58dbe638a0"
+    },
+    "RS-AGT-011": {
+      "title": "Forbid AI from deleting failing tests, weakening assertions, hiding ignores, or fabricating results",
+      "summary": "Fix root causes rather than diluting assertions or adding ignores; report only freshly executed post-edit commands, exit codes, and real counts, with zero fabricated performance claims. Fix stage criteria, test invariants through real entry points and isolated dependencies, prove races or failures occurred and check final effects against independent expectations.",
+      "exception": "Correcting a proven buggy test expectation requires explicit explanation and stronger replacement assertions.",
+      "source_sha256": "f5cf349c9060bd1b7cb84ed1ff0a7e2b2675e2fed0b05525e17a75385db5cd12"
+    },
+    "RS-AGT-012": {
+      "title": "Require AI to inspect real workspace diffs, respect authorization boundaries, and report honest four-way status",
+      "summary": "Verify `git status`/`git diff`, leave unauthorized Git/publishing actions untouched, clean only self-created temp artifacts, and separate passed, failed, unverified, and N/A items honestly. Apply a current-only product baseline only after the user confirms non-use, disposable data and no legacy support. Update every caller and remove obsolete paths, while preserving public commitments and requiring separate authority for data destruction. Group findings by cause, retest affected paths and close each stage on candidate-specific evidence. Reopen only for a relevant change, invalidated evidence or a concrete counterexample.",
+      "exception": "Explicitly authorized Git/release actions still verify remote state and report exact outcomes.",
+      "source_sha256": "81fa7099ceaf3c6aa23aabeb692a7d7b3bdee6705a3cea456427b2ea75bf86bd"
+    }
+  }
+}

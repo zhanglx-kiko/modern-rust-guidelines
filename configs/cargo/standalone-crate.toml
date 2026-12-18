@@ -1,0 +1,19 @@
+# Reusable Standalone Crate Manifest Template (Modern Rust Guidelines v0.1.0-dev)
+# Use this when your repository contains a single crate without a root `[workspace]`.
+
+[package]
+name = "service-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

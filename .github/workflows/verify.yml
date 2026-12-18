@@ -1,0 +1,169 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify-linux:
+    name: Linux x64 (Rust 1.100.1 Dev + 1.85.0 Baseline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned Rust 1.100.1 (with rustfmt/clippy) and MSRV 1.85.0 toolchains
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --no-self-update
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+          rustc +1.100.1 -Vv
+          cargo +1.100.1 -V
+          cargo +1.100.1 clippy -V
+          rustfmt +1.100.1 --version
+          rustc +1.85.0 -Vv
+          cargo +1.85.0 -V
+
+      - name: Verify rules, generated SSOT sync, configs, workspace, diagnostics, and self-tests
+        shell: bash
+        env:
+          RUSTUP_AUTO_INSTALL: "0"
+        run: python -B scripts/verify.py --rules --generated --configs --workspace --diagnostics --self-tests
+
+  verify-windows:
+    name: Windows MSVC x64 (Rust 1.100.1 Dev + 1.85.0 Baseline)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned Rust 1.100.1 (with rustfmt/clippy) and MSRV 1.85.0 toolchains
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --no-self-update
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+          rustc +1.100.1 -Vv
+          cargo +1.100.1 -V
+          cargo +1.100.1 clippy -V
+          rustfmt +1.100.1 --version
+          rustc +1.85.0 -Vv
+          cargo +1.85.0 -V
+
+      - name: Verify rules, generated SSOT sync, configs, workspace, Windows diagnostics, and self-tests
+        shell: pwsh
+        env:
+          RUSTUP_AUTO_INSTALL: "0"
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -B scripts/verify.py --rules --generated --configs --workspace --diagnostics --self-tests
+
+  verify-msrv:
+    name: MSRV Linux x64 (Rust 1.85.0 Independent)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install MSRV Rust 1.85.0 toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+          rustc +1.85.0 -Vv
+          cargo +1.85.0 -V
+
+      - name: Run MSRV metadata, workspace check, tests, required targets, and doctests
+        shell: bash
+        env:
+          RUSTUP_AUTO_INSTALL: "0"
+        run: python -B scripts/verify.py --msrv
+
+  verify-ecosystem:
+    name: Ecosystem Samples Linux x64 (Tokio & Serde on 1.100.1 + 1.85.0)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install Rust 1.100.1 and MSRV 1.85.0 toolchains
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --no-self-update
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+
+      - name: Run isolated ecosystem workspace checks on dev and MSRV toolchains
+        shell: bash
+        env:
+          RUSTUP_AUTO_INSTALL: "0"
+        run: python -B scripts/verify.py --ecosystem
+
+  verify-site:
+    name: VitePress Docs Site Build & Search Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: site/package-lock.json
+
+      - name: Verify SSOT-derived artifacts are strictly in sync
+        shell: bash
+        run: python -B scripts/generate.py --check
+
+      - name: Install site dependencies (clean lockfile)
+        shell: bash
+        run: npm --prefix site ci
+
+      - name: Build VitePress site and verify internal links, anchors and search
+        shell: bash
+        run: python -B scripts/verify.py --site
+
+      - name: Exercise production search and language switching in Chromium
+        working-directory: site
+        run: |
+          npx playwright install --with-deps chromium
+          npm run docs:browser

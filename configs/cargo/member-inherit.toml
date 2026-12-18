@@ -1,0 +1,16 @@
+# Reusable Workspace Member Manifest Template (Modern Rust Guidelines v0.1.0-dev)
+# Copy into each workspace member's `Cargo.toml`.
+# IMPORTANT: `[lints] workspace = true` is REQUIRED for root `[workspace.lints]` to take effect.
+
+[package]
+name = "app-core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

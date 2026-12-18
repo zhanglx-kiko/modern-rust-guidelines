@@ -1,0 +1,5 @@
+# Stable Rust 2024 rustfmt baseline (Modern Rust Guidelines v0.1.0-dev)
+# Uses ONLY stable rustfmt options so pinned stable toolchains and CI match identically.
+edition = "2024"
+style_edition = "2024"
+newline_style = "Unix"

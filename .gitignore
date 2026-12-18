@@ -1,0 +1,25 @@
+# Rust / Cargo build outputs and verification sandboxes
+/target/
+**/target/
+**/*.rs.bk
+
+# Python bytecode and local caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+
+# Local temporary scratch directories
+.codex/tmp/
+
+# Node / VitePress docs site build outputs and dependencies
+site/node_modules/
+site/.vitepress/cache/
+site/.vitepress/dist/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = [
+    "async-lifecycle",
+    "serde-contract",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

@@ -1,0 +1,13 @@
+[package]
+name = "fixture-bad-default-fallback"
+version = "0.1.0"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+retry-config = { path = "../../../examples/retry-config" }
+
+[lints]
+workspace = true

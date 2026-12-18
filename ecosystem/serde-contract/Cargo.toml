@@ -1,0 +1,15 @@
+[package]
+name = "serde-contract"
+version = "0.1.0"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+retry-config = { path = "../../examples/retry-config" }
+serde = { version = "1.0.230", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true

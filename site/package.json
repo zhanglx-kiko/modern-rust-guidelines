@@ -1,0 +1,23 @@
+{
+  "name": "modern-rust-guidelines-site",
+  "version": "0.1.0-dev",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "docs:dev": "vitepress dev",
+    "docs:build": "vitepress build",
+    "docs:preview": "vitepress preview",
+    "docs:verify": "node scripts/verify-site.mjs",
+    "docs:browser": "node scripts/browser.mjs"
+  },
+  "devDependencies": {
+    "minisearch": "7.2.0",
+    "parse5": "8.0.0",
+    "playwright": "1.66.0",
+    "vitepress": "1.6.4",
+    "vue": "3.5.47"
+  }
+}

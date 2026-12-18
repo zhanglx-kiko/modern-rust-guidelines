@@ -1,0 +1,24 @@
+# Reusable Root Virtual Workspace Template (Modern Rust Guidelines v0.1.0-dev)
+# Copy into your repository root `Cargo.toml` and adjust `members`, `rust-version`,
+# and `license` to match your project's real engineering policy.
+
+[workspace]
+resolver = "3"
+members = [
+    "crates/app-core",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+
+[workspace.lints.rust]
+# Edition 2024 defaults `unsafe_op_in_unsafe_fn` to `warn`; pin explicitly for clarity.
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+# Core error-handling guardrails (RS-ERR-002 / RS-CARGO-002).
+# Never enable the entire `clippy::restriction` group globally; cherry-pick deliberately.
+unwrap_used = "deny"
+expect_used = "deny"

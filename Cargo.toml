@@ -1,0 +1,21 @@
+[workspace]
+members = [
+    "examples/retry-config",
+    "examples/label-catalog",
+    "examples/quota-ledger",
+    "examples/state-gate",
+]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+
+[workspace.lints.rust]
+# 保留 rustc 默认检查；基础样板按需在 crate 根显式声明 #![forbid(unsafe_code)]，
+# 不在全仓永久禁止未来底层样板可能需要的受控 unsafe。
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
