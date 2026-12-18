@@ -28,6 +28,8 @@
 ## 2. 六类验证方式的诚实边界
 
 1. **编译诊断**：由 `scripts/verify_lib/diagnostics.py` 解析 Cargo `--message-format=json`，同时校验非零退出码、精确错误码、包/目标身份、primary span 源文件和行号，且拒绝任何非预期附加错误。
+   - Windows 下，验证器对实际存在的绝对路径解析 8.3 短名，再核对清单、目标源码和主诊断位置。若指定的沙箱比仓库 `target/` 路径更长，源码保留在沙箱内，编译产物放入 `target/` 下本次创建的独立子目录，以缩短 MSVC 链接输入路径。
+   - 多阶段夹具报告首个非零进程退出码。所有进程退出码均为零时，产物身份或业务契约校验仍可能失败。验收时同时核对夹具判定和各阶段详情。
    - 稳定版 `rustdoc`（实测 `1.85.0` 与 `1.100.1`）对 `` ```compile_fail,E0382 `` **不校验精确错误码**（精确错误码校验仅属 Nightly 不稳定能力），因此核心预期失败门禁一律使用 Cargo JSON。
 2. **静态检查**：涵盖 `rustfmt --check`、继承根 `[workspace.lints]` 的 Clippy 精确诊断（不靠命令行硬塞 `-D clippy::unwrap_used`）、`configs/` 独立消费工程校验及 `cargo metadata` 对齐。
 3. **运行期测试**：全部必需集成测试目标通过 `runner.py` 校验 Cargo `Running <path>` 身份横幅、libtest 行级与汇总计数一致及至少 1 条真实通过（拒绝零测试、跳过与必需用例缺失）；默认模式与 `--release` 模式能力严格分离，互不冒充。
@@ -64,7 +66,7 @@ npm --prefix site run docs:browser
 ## 5. 明确未接入或未验证事项（必须如实报告）
 
 - **跨平台与架构**：本地 Windows x86_64 MSVC 验收不能替代 Linux、macOS、ARM64（弱内存序）或 32 位（`usize = 32-bit`）实机验证。
-- **线上 CI 执行**：`.github/workflows/verify.yml` 在获得推送授权前尚未在 GitHub Actions 线上真实触发。
+- 在 [GitHub Actions 的 Verify 工作流](https://github.com/zhanglx-kiko/modern-rust-guidelines/actions/workflows/verify.yml) 中按提交 SHA 核对 Linux x64、Windows MSVC x64、独立 MSRV、生态样板和文档站五项结果。工作流触发后，等待各作业结束再做验收。
 - **桌面 GUI IDE 交互**：RustRover 与 VS Code 图形界面点击操作属于文档指引，未进行无头 GUI 自动化点击实测。
 - **未接入工具与外部系统**：`Miri`、`Criterion`、`cargo-nextest`、真实 Web 框架（Axum/Actix）、真实关系型数据库驱动（SQLx/PostgreSQL）与原生 C 编译器 FFI 链接测试均未接入当前自动化门禁。
 - **独立审核**：实施者自检不等于独立质量审核。

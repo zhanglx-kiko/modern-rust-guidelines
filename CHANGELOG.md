@@ -4,6 +4,11 @@
 
 ## [Unreleased] - 0.1.0-dev
 
+### Windows 诊断验证
+
+- 修复 Cargo 返回 8.3 短路径时对正确编译产物和主诊断位置的误判。为深目录沙箱缩短构建输出路径，避免 MSVC 链接六步语义探针时触发 `LNK1104`。
+- 保留多阶段夹具的首个非零退出码，防止探针成功覆盖 Clippy 的失败。补充长短路径、同名文件、异常清理和退出码回归测试。
+
 ### P4-R1 + P5（首次提交前整改）
 
 - Tokio 监督者在满载时继续响应取消。有限批次等待队列容量，显式关闭汇总所有已接受任务，区分排队取消、业务失败、任务 panic 和监督者异常。
@@ -19,7 +24,7 @@
 - 实现纯标准库合规工程样板 [`examples/retry-config/`](./examples/retry-config/)（`0.1.0`，`publish = false`，`license.workspace = true`，`#![forbid(unsafe_code)]`），覆盖库逻辑、非 Unicode 安全的命令行入口、单元测试、契约与 CLI 子进程集成测试及 rustdoc 文档测试。
 - 建立 [`fixtures/`](./fixtures/) 独立正反例夹具（全部显式继承 `edition`/`rust-version`/`license`/`lints`），覆盖所有权借用正例、移动后使用（`E0382`）、错误处理传播正例、`clippy::unwrap_used`、`clippy::expect_used` 以及绕过静态检查的语义违规反例（`bad_default_fallback`）。
 - 实现基于 Python 3.11+ 标准库的全仓一致性、Apache-2.0 许可全文 SHA-256 完整性、目标身份与 `build-finished` 事件顺序诊断、全夹具 lint 继承、六步有序语义契约、结构化手册元数据与验证命令能力映射、统一 CLI 参数校验（拒绝重复与冲突参数）、必需 Rust 集成测试目标（`contract` / `cli`）在双工具链上的真实执行保障（子进程隔离规范化 Cargo 终端输出，不受外部颜色/静默/详细环境变量误导）、区分父方法整体跳过与部分 `subTest` 跳过的可靠自测运行器（`--self-tests`）及 MSRV 校验器 [`scripts/verify.py`](./scripts/verify.py) 与回归测试 [`scripts/tests/`](./scripts/tests/)。
-- 编写 GitHub Actions 验证工作流 [`.github/workflows/verify.yml`](./.github/workflows/verify.yml)（Linux 与 Windows 开发任务显式安装 `1.100.1` 与 `1.85.0` 并在验证步骤设置 `RUSTUP_AUTO_INSTALL=0`，另保留独立的 Rust `1.85.0` MSRV 任务；线上执行待推送后验证）。
+- 编写 GitHub Actions 验证工作流 [`.github/workflows/verify.yml`](./.github/workflows/verify.yml)（Linux 与 Windows 开发任务显式安装 `1.100.1` 与 `1.85.0` 并在验证步骤设置 `RUSTUP_AUTO_INSTALL=0`，另保留独立的 Rust `1.85.0` MSRV 任务）。
 - 完成所有权、借用、生命周期与克隆语义专题建设（P2-A）：完善 `RS-OWN-001`（细化 `Copy`/`Move`/`Clone` 语义边界与 `C-CALLER-CONTROL` 引用），新增 `RS-OWN-002`【推荐】、`RS-OWN-003`【强制】、`RS-OWN-004`【推荐】与 `RS-OWN-005`【推荐】（全仓共 9 条正式规则），同步第五部分自动化门禁映射表与第六部分权威参考资料。
 - 新增纯标准库合规业务样板 [`examples/label-catalog/`](./examples/label-catalog/)（`0.1.0`，`publish = false`，`license.workspace = true`，`#![forbid(unsafe_code)]`）并纳入根 Workspace，覆盖所有权转移、查询键与返回视图生命周期解耦、先读后改、原样字符串契约、独立 `String` 快照隔离与 `Rc`/派生 `Clone` 共享句柄运行期对照测试（含单元测试、`ownership` 集成测试与 rustdoc 文档测试）。
 - 在 [`fixtures/ownership/`](./fixtures/ownership/) 下新增 6 组独立正反例夹具（全仓共 12 组），精确核验 `E0502`、`E0515`、`E0597` 编译诊断（零非预期错误、精确 target 身份与 primary span 行号）及其对应的合规对照样例（含过度绑定签名自身可编译的场景 A 与解耦后的场景 C）。

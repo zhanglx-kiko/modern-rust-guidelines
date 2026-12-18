@@ -186,7 +186,7 @@ cargo +1.85.0 test --workspace --doc --locked
 当前（`0.1.0-dev`）已完成全书中文初稿、4 套纯标准库合规样板、2 套隔离生态验证样板（Tokio + Serde）、12 组精确诊断/语义夹具、可复用 `configs/` 模板及命令行工具消费实测、RustRover/VS Code 接入文档、英文入口与规则速查、下游 `ai/AGENTS.md`、项目内 Agent Skill 及双语 VitePress 文档站与本地搜索验证；以下内容明确属于**尚未接入、未验证或后续精修阶段**，详见 [`docs/verification.md`](./docs/verification.md) 与 [`docs/project-architecture.md`](./docs/project-architecture.md)：
 
 - **未接入运行期门禁的生态与底层工具**：Web 框架服务、真实关系型数据库事务、原生 C FFI 链接测试、`Miri` 内存模型解释器、`Criterion` 性能基准流水线与 `cargo-nextest`（对应条款在手册中如实标注为 `人工评审` 或边界说明）；
-- **跨平台与线上实测**：线上 GitHub Actions 首次推送执行、Linux / macOS / ARM64 / 32 位真实目标实测；
+- **跨平台验证**仍缺少 macOS、ARM64 和 32 位目标的实测。Linux 与 Windows x64 的结果可按提交查看 [GitHub Actions](https://github.com/zhanglx-kiko/modern-rust-guidelines/actions/workflows/verify.yml)。
 - **桌面 GUI IDE 实机交互**：RustRover 与 VS Code 图形界面交互属于文档指南，未做无头 GUI 自动化实测；
 - **规则集中精修与正式发布**：独立审核验收、逐章精修与正式版本（`1.0.0`）发布授权。
 

@@ -63,7 +63,7 @@
 | `ai/` | **已交付** | 面向下游业务/公共库 Rust 仓库的可复用 AI 协同指引模板 [`ai/AGENTS.md`](../ai/AGENTS.md)（含单源派生规则速查索引），与根仓维护规则严格隔离。 |
 | `skills/modern-rust-guidelines/` | **已交付（项目内分发）** | 项目内 Agent Skill（`SKILL.md` + 总索引与按篇派生的参考切片覆盖全部规则），不自动安装到用户全局目录。 |
 | `site/` | **已交付并经本地构建搜索验证** | 中英双语 VitePress 文档站（中文章节 + 英文规则速查 + 自定义 Rust/中英文 MiniSearch 分词器与构建后锚点/搜索校验脚本）。 |
-| `.github/workflows/` | **已交付（待推送后线上实测）** | GitHub Actions 自动化验证流水线（Linux/Windows 开发链、独立 MSRV 1.85.0、生态专题、VitePress 站点构建与搜索校验）。 |
+| `.github/workflows/` | **已接入 GitHub Actions** | 推送到 `main` 或提交以 `main` 为目标的 PR 时，验证 Linux/Windows 开发链、独立 MSRV 1.85.0、生态样板和 VitePress 站点。 |
 
 > **明确不开发的范围**：本项目**不开发**自研 IntelliJ IDEA / RustRover 插件、自研 VS Code 扩展或自研 Clippy 编译器插件，而是依托标准 Cargo Workspace lints、Clippy、`rustfmt`、`rust-analyzer`、RustRover 原生集成、命令行校验器与 CI 流水线形成工程闭环。
 
@@ -86,4 +86,4 @@
 | --- | --- | --- |
 | **独立审核与集中精修** | 由独立审核者复核全书规则、全部样板、生成器与文档站，收敛审校反馈 | 独立复审通过且全量回归零退化 |
 | **更多未接入专项扩展（按需）** | 按需在隔离工作区评估 Web 服务、数据库事务、原生 C FFI、Miri 与 Criterion 基准专项 | 保持基础标准库样板零外部依赖与 MSRV `1.85.0` 洁净 |
-| **跨平台与正式发布准备** | 完成推送授权后的 Linux/Windows 线上 GitHub Actions 实测、桌面 IDE 实机复核及 `1.0.0` 正式版发布评审 | 全平台线上 CI 绿灯且经维护者正式授权 |
+| **跨平台与正式发布准备** | 核对候选提交的 Linux/Windows 线上验证结果，完成桌面 IDE 实机复核及 `1.0.0` 正式版发布评审 | 全平台线上 CI 绿灯且经维护者正式授权 |
