@@ -1073,8 +1073,7 @@ def build_mirrored_workspace(
 
 def _sandbox_cargo_env() -> dict[str, str]:
     env = os.environ.copy()
-    # Disable incremental artifacts ONLY for ephemeral sandbox Cargo runs so
-    # Windows MAX_PATH (<260) is never exceeded by deep incremental hash paths.
+    # Avoid deep incremental hash paths in ephemeral workspaces.
     env["CARGO_INCREMENTAL"] = "0"
     if "CARGO_BUILD_JOBS" not in env:
         half_cpus = max(1, (os.cpu_count() or 2) // 2)
@@ -1193,24 +1192,35 @@ def run_diagnostic_suite(
 ) -> tuple[list[DiagnosticCaseResult], dict[str, object]]:
     """Run all compliant/violation rustc/Clippy fixtures and semantic contract counterexample.
 
-    Creates a unique short owned directory under `sandbox_base` (defaulting to
-    `repo_root / "target"`), never deletes pre-existing files in `sandbox_base`,
-    and strictly cleans up only the owned directory created by this invocation.
+    Keep sources under `sandbox_base` (default `repo_root / "target"`). On
+    Windows, build in a separate owned directory if the repo target is shorter.
+    Clean up only the directories created by this invocation.
     """
 
-    parent_dir = sandbox_base if sandbox_base is not None else (repo_root / "target")
+    repo_target = (repo_root / "target").absolute()
+    parent_dir = sandbox_base.absolute() if sandbox_base is not None else repo_target
     parent_dir.mkdir(parents=True, exist_ok=True)
     owned_run_dir = Path(tempfile.mkdtemp(prefix="v", dir=str(parent_dir)))
+    owned_dirs = [owned_run_dir]
 
     results: list[DiagnosticCaseResult] = []
     semantic_summary: dict[str, object] = {}
     body_error: BaseException | None = None
 
     try:
+        # MSVC link.exe can reject the full path of Cargo's hashed .rlib
+        # even without incremental compilation. Keep the source paths intact
+        # so diagnostic checks still exercise the caller's sandbox.
+        target_root = owned_run_dir
+        if os.name == "nt" and len(str(repo_target)) < len(str(parent_dir)):
+            repo_target.mkdir(parents=True, exist_ok=True)
+            target_root = Path(tempfile.mkdtemp(prefix="v", dir=str(repo_target)))
+            owned_dirs.append(target_root)
+
         # 1. Compliant rustc ownership controls (short member path "p" + short owned target-dir avoids Windows MAX_PATH bloat)
         for ws_short, td_short, case_name, rel_dir, pkg_name, lib_name in RUSTC_SUCCESS_FIXTURES:
             ws_dir = owned_run_dir / ws_short
-            td_dir = str(owned_run_dir / td_short)
+            td_dir = str(target_root / td_short)
             pkg_dir = build_mirrored_workspace(
                 repo_root=repo_root,
                 sandbox_dir=ws_dir,
@@ -1263,7 +1273,7 @@ def run_diagnostic_suite(
             expected_code,
         ) in RUSTC_FAILURE_FIXTURES:
             ws_dir = owned_run_dir / ws_short
-            td_dir = str(owned_run_dir / td_short)
+            td_dir = str(target_root / td_short)
             pkg_dir = build_mirrored_workspace(
                 repo_root=repo_root,
                 sandbox_dir=ws_dir,
@@ -1309,7 +1319,7 @@ def run_diagnostic_suite(
 
         # E. Error propagation compliant control
         ws_e = owned_run_dir / "e"
-        td_e = str(owned_run_dir / "t8")
+        td_e = str(target_root / "t8")
         pkg_e = build_mirrored_workspace(
             repo_root=repo_root,
             sandbox_dir=ws_e,
@@ -1387,7 +1397,7 @@ def run_diagnostic_suite(
             clippy_cases, start=3
         ):
             ws_dir = owned_run_dir / short_dir
-            td_cd = str(owned_run_dir / str(idx_cd))
+            td_cd = str(target_root / str(idx_cd))
             pkg_dir = build_mirrored_workspace(
                 repo_root=repo_root,
                 sandbox_dir=ws_dir,
@@ -1462,7 +1472,7 @@ def run_diagnostic_suite(
 
         # F. Semantic counterexample: preserves relative path to ../../../examples/retry-config
         ws_f = owned_run_dir / "f"
-        td_f = str(owned_run_dir / "t")
+        td_f = str(target_root / "t")
         pkg_f = build_mirrored_workspace(
             repo_root=repo_root,
             sandbox_dir=ws_f,
@@ -1546,13 +1556,16 @@ def run_diagnostic_suite(
         raise
     finally:
         if cleanup_sandbox:
-            try:
-                cleanup_owned_dir(owned_run_dir)
-            except DiagnosticVerificationError as cleanup_exc:
+            cleanup_errors = []
+            for owned in reversed(owned_dirs):
+                try:
+                    cleanup_owned_dir(owned)
+                except DiagnosticVerificationError as exc:
+                    cleanup_errors.append(str(exc))
+            if cleanup_errors:
+                message = "; ".join(cleanup_errors)
                 if body_error is not None:
-                    raise DiagnosticVerificationError(
-                        f"{body_error} (additionally, cleanup failed: {cleanup_exc})"
-                    ) from cleanup_exc
-                raise
+                    message = f"{body_error} (additionally, cleanup failed: {message})"
+                raise DiagnosticVerificationError(message) from body_error
 
     return results, semantic_summary

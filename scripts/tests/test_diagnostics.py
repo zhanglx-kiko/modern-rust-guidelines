@@ -1317,12 +1317,14 @@ class TestRealMutationsAndDeepPathSafety(unittest.TestCase):
 
     def test_deep_windows_path_two_runs_marker_preservation_and_failure_cleanup(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            # Construct a deep nested sandbox parent (>115 chars) covering the original MAX_PATH bug.
+            # Include enough depth to stress MSVC's .rlib input path even with
+            # a short TEMP. Keep the workspace at this depth for both runs.
             deep_parent = (
                 Path(tmp)
                 / "deep_path_segment_alpha_01"
                 / "deep_path_segment_beta_02"
                 / "deep_path_segment_gamma_03"
+                / "deep_path_segment_delta_04"
             )
             deep_parent.mkdir(parents=True, exist_ok=True)
             marker_file = deep_parent / "preexisting-marker.txt"
@@ -1332,6 +1334,8 @@ class TestRealMutationsAndDeepPathSafety(unittest.TestCase):
             (unrelated_dir / "keep.txt").write_text("do-not-delete\n", encoding="utf-8")
 
             # Run twice consecutively in the same deep parent directory.
+            repo_target = REPO_ROOT / "target"
+            prior_targets = set(repo_target.glob("v*"))
             for run_idx in range(2):
                 results, semantic_report = run_diagnostic_suite(
                     REPO_ROOT,
@@ -1349,6 +1353,7 @@ class TestRealMutationsAndDeepPathSafety(unittest.TestCase):
                 # No owned v* directory should remain; preexisting marker and sibling MUST remain intact.
                 leftovers = [p.name for p in deep_parent.iterdir() if p.name.startswith("v")]
                 self.assertEqual(leftovers, [], f"Leftover sandbox dirs after run #{run_idx + 1}")
+                self.assertEqual(set(repo_target.glob("v*")), prior_targets)
                 self.assertTrue(marker_file.is_file())
                 self.assertEqual(marker_file.read_text(encoding="utf-8"), "keep-me\n")
                 self.assertTrue((unrelated_dir / "keep.txt").is_file())
@@ -1358,6 +1363,8 @@ class TestRealMutationsAndDeepPathSafety(unittest.TestCase):
             bad_repo = Path(tmp) / "broken_marker_repo"
             bad_repo.mkdir()
             self._copy_minimal_repo(bad_repo)
+            existing_target = bad_repo / "target/v-existing"
+            existing_target.mkdir(parents=True)
             b_src = bad_repo / "fixtures/ownership/err_move_use_after_move/src/lib.rs"
             b_src.write_text("pub fn ok() {}\n", encoding="utf-8", newline="\n")
             with self.assertRaises(DiagnosticVerificationError):
@@ -1369,6 +1376,7 @@ class TestRealMutationsAndDeepPathSafety(unittest.TestCase):
                 )
             leftovers_after_fail = [p.name for p in deep_parent.iterdir() if p.name.startswith("v")]
             self.assertEqual(leftovers_after_fail, [])
+            self.assertEqual(list((bad_repo / "target").iterdir()), [existing_target])
             self.assertTrue(marker_file.is_file())
 
             # Cleanup failure must surface DiagnosticVerificationError with path, never silently ignored.
